@@ -10,8 +10,8 @@ class Settings(BaseSettings):
 
     env: str = "local"
     debug: bool = False
-    # SecretStr -> masked in logs and error output
-    database_url: SecretStr | None = None
+    # SecretStr -> masked in logs and error output. no default, app won't start without it
+    database_url: SecretStr
 
 
 @lru_cache

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_check.html" import cells %}
+{% block content %}
+  <h2>{{ site.url }}</h2>
+  <form action="/websites/{{ site.id }}/check" method="post">
+    <button>Check again</button>
+  </form>
+
+  <table>
+    <tr><th>Certificate</th><th>HSTS</th><th>CSP</th><th>Checked</th></tr>
+    {% for c in checks %}
+      <tr>{{ cells(c) }}</tr>
+    {% endfor %}
+  </table>
+{% endblock %}

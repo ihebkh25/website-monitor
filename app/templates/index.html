@@ -1,39 +1,23 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Website Monitor</title>
-</head>
-<body>
-  <h1>Website Monitor</h1>
-  <form action="/" method="get">
-    <input name="url" value="{{ url }}" placeholder="https://example.com" maxlength="2048" required>
-    <button>Check</button>
+{% extends "base.html" %}
+{% from "_check.html" import cells %}
+{% block content %}
+  <form action="/websites" method="post">
+    <input name="url" placeholder="https://example.com" maxlength="2048" required>
+    <button>Add</button>
   </form>
+  {% if error %}<p>Rejected: {{ error }}</p>{% endif %}
 
-  {% if result %}
-    {% if result.error %}
-      <p>Rejected: {{ result.error }}</p>
-    {% else %}
-      <h2>HTTPS certificate</h2>
-      {% if result.tls.valid %}
-        <p>Valid, expires in {{ result.tls.days_left }} days</p>
-      {% else %}
-        <p>Invalid: {{ result.tls.error }}</p>
-      {% endif %}
-
-      <h2>Security headers</h2>
-      {% if result.headers %}
-        <p>{{ result.headers.final_url }} answered {{ result.headers.status_code }}</p>
-        <ul>
-          {% for name, value in result.headers.found.items() %}
-            <li>{{ name }}: {{ value | truncate(100) if value else "missing" }}</li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p>Could not check: {{ result.headers_error }}</p>
-      {% endif %}
-    {% endif %}
+  {% if sites %}
+    <table>
+      <tr><th>Website</th><th>Certificate</th><th>HSTS</th><th>CSP</th><th>Last check</th></tr>
+      {% for site in sites %}
+        <tr>
+          <td><a href="/websites/{{ site.id }}">{{ site.url }}</a></td>
+          {% if site.id in latest %}{{ cells(latest[site.id]) }}{% else %}<td colspan="4">not checked yet</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No websites yet.</p>
   {% endif %}
-</body>
-</html>
+{% endblock %}

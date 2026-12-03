@@ -1,0 +1,15 @@
+{# table cells for one check, used on both pages #}
+{% macro cells(c) %}
+  {% if c.tls_valid is none %}
+    <td colspan="3">Rejected: {{ c.error }}</td>
+  {% else %}
+    <td>{{ "valid, %d days left" % c.tls_days_left if c.tls_valid else "invalid: " ~ c.tls_error }}</td>
+    {% if c.status_code is none %}
+      <td colspan="2">Could not check: {{ c.error }}</td>
+    {% else %}
+      <td>{{ c.hsts | truncate(60) if c.hsts else "missing" }}</td>
+      <td>{{ c.csp | truncate(60) if c.csp else "missing" }}</td>
+    {% endif %}
+  {% endif %}
+  <td>{{ c.checked_at.strftime("%Y-%m-%d %H:%M") }}</td>
+{% endmacro %}

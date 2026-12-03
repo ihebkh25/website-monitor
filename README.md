@@ -14,7 +14,9 @@ Needs a `.env` (gitignored) with `ENV`, `DEBUG`, `POSTGRES_USER`, `POSTGRES_PASS
 docker compose up --build
 ```
 
-App: http://localhost:8000 (health check: `/healthz`)
+App: http://localhost:8000 (health check: `/healthz`). The app container runs `alembic upgrade head` before it starts, so the tables are always up to date.
+
+Tests use a SQLite file, no Postgres needed.
 
 Without Docker:
 
