@@ -1,0 +1,12 @@
+# keep secrets and junk out of the image
+.env
+.env.*
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+tests
+*.md
