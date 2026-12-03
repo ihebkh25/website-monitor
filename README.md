@@ -21,7 +21,7 @@ Without Docker:
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pre-commit install            # secret scan + lint before every commit
+pre-commit install            # secret scan before every commit
 pytest
 ruff check .
 ```
