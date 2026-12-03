@@ -8,12 +8,13 @@ Python 3.13, FastAPI, PostgreSQL, Docker, GKE, Terraform, GitHub Actions.
 
 ## Run locally
 
+Needs a `.env` (gitignored) with `ENV`, `DEBUG`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and `DATABASE_URL`.
+
 ```bash
-cp .env.example .env          # then fill in the passwords
 docker compose up --build
 ```
 
-App: http://localhost:8000/healthz
+App: http://localhost:8000 (health check: `/healthz`)
 
 Without Docker:
 

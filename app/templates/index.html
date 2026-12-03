@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Website Monitor</title>
+</head>
+<body>
+  <h1>Website Monitor</h1>
+  <form action="/" method="get">
+    <input name="url" value="{{ url }}" placeholder="https://example.com" maxlength="2048" required>
+    <button>Check</button>
+  </form>
+
+  {% if result %}
+    {% if result.error %}
+      <p>Rejected: {{ result.error }}</p>
+    {% else %}
+      <h2>HTTPS certificate</h2>
+      {% if result.tls.valid %}
+        <p>Valid, expires in {{ result.tls.days_left }} days</p>
+      {% else %}
+        <p>Invalid: {{ result.tls.error }}</p>
+      {% endif %}
+
+      <h2>Security headers</h2>
+      {% if result.headers %}
+        <p>{{ result.headers.final_url }} answered {{ result.headers.status_code }}</p>
+        <ul>
+          {% for name, value in result.headers.found.items() %}
+            <li>{{ name }}: {{ value | truncate(100) if value else "missing" }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Could not check: {{ result.headers_error }}</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</body>
+</html>
