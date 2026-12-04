@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: website-monitor
+  labels:
+    # k8s rejects pods that run as root, escalate privileges, etc.
+    pod-security.kubernetes.io/enforce: restricted
