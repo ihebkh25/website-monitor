@@ -1,0 +1,41 @@
+# gke version of ../k8s: cloud sql instead of the postgres pod.
+# not inside k8s/, kustomize doesn't let an overlay load its own parent folder
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: website-monitor
+resources:
+  - ../k8s
+  - serviceaccount.yaml
+  - configmap.yaml
+
+images:
+  - name: website-monitor
+    newName: europe-west1-docker.pkg.dev/website-monitor-516715/website-monitor/web
+    newTag: latest  # placeholder, set to the git sha on deploy
+
+patches:
+  - path: web-patch.yaml
+  - path: network-policy-patch.yaml
+    target:
+      kind: NetworkPolicy
+      name: web
+  # the db runs in cloud sql
+  - patch: |
+      $patch: delete
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: db
+  - patch: |
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: db
+  - patch: |
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: db

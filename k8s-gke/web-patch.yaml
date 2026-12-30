@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      serviceAccountName: web
+      initContainers:
+        # restartPolicy Always = sidecar: starts before migrate and keeps running
+        - name: cloud-sql-proxy
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.4
+          restartPolicy: Always
+          args:
+            - --auto-iam-authn
+            - --private-ip
+            - --port=5432
+            - --health-check
+            - --http-address=0.0.0.0  # the kubelet probes from outside the pod
+            - --http-port=9090
+            - website-monitor-516715:europe-west1:website-monitor-db
+          # migrate waits until this passes
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: 9090
+            periodSeconds: 2
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+        - name: migrate
+          envFrom:
+            - configMapRef:
+                name: website-monitor-env
+          # without this autopilot reserves (and bills) 0.5 cpu + 2Gi
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      containers:
+        - name: web
+          envFrom:
+            - configMapRef:
+                name: website-monitor-env

@@ -1,0 +1,47 @@
+# egress rule 1 in the base is the postgres pod, swap it for cloud sql.
+# test makes the build fail if the order in the base ever changes
+- op: test
+  path: /spec/egress/1/ports/0/port
+  value: 5432
+- op: replace
+  path: /spec/egress/1
+  value:
+    # private range of cloud sql, 3307 = proxy port
+    to:
+      - ipBlock:
+          cidr: 10.148.64.0/20
+    ports:
+      - port: 3307
+# autopilot pods use the dns cache on the node, not kube-dns directly
+- op: add
+  path: /spec/egress/-
+  value:
+    to:
+      - ipBlock:
+          cidr: 169.254.20.10/32
+    ports:
+      - port: 53
+        protocol: UDP
+      - port: 53
+        protocol: TCP
+# gke metadata server, the proxy gets its google token there. rules are per pod,
+# so the app can reach it too. ok because the url guard still blocks these ips
+# and the token can only log in to cloud sql
+- op: add
+  path: /spec/egress/-
+  value:
+    to:
+      - ipBlock:
+          cidr: 169.254.169.252/32
+    ports:
+      - port: 987
+      - port: 988
+- op: add
+  path: /spec/egress/-
+  value:
+    to:
+      - ipBlock:
+          cidr: 169.254.169.254/32
+    ports:
+      - port: 80
+      - port: 8080

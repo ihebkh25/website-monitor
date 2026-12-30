@@ -1,0 +1,10 @@
+# no secret needed: the proxy logs in with the pod's google identity
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: website-monitor-env
+data:
+  ENV: gke
+  DEBUG: "false"
+  # %40 = @ (part of the db user name)
+  DATABASE_URL: postgresql+psycopg://website-monitor-web%40website-monitor-516715.iam@127.0.0.1:5432/website_monitor
