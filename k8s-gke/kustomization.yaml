@@ -12,7 +12,7 @@ resources:
 images:
   - name: website-monitor
     newName: europe-west1-docker.pkg.dev/website-monitor-516715/website-monitor/web
-    newTag: latest  # placeholder, set to the git sha on deploy
+    newTag: d7df28b  # git sha of the pushed image
 
 patches:
   - path: web-patch.yaml
